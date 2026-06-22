@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, orientation=landscape">
+<title>Footblend 26</title>
+
+<!-- DATA & PLAYERS -->
+<script src="players.js"></script>
+<script src="data.js"></script>
+
+<!-- STYLES -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ═══════════════════ START ═══════════════════ -->
+<div id="startScreen" class="screen active">
+  <div class="s-wrap">
+    <div class="s-left"><div class="s-ball">&#9917;</div></div>
+    <div class="s-right">
+      <div class="s-badge">Season 2026</div>
+      <div class="s-title">FOOTBLEND<span>MANAGER 26</span></div>
+      <div class="s-sub">Build your dynasty. Pick your club.<br>Write football history.</div>
+      <div class="s-tap">Tap anywhere to begin</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ LOADING ═══════════════════ -->
+<div id="loadingScreen" class="screen">
+  <div class="l-wrap">
+    <div class="l-ring"></div>
+    <div class="l-name">FOOTBLEND</div>
+    <div class="l-track"><div class="l-fill" id="loadFill"></div></div>
+    <div class="l-status" id="loadStatus">Initialising...</div>
+  </div>
+</div>
+
+<!-- ═══════════════════ LEAGUE SELECT ═══════════════════ -->
+<div id="leagueScreen" class="screen">
+  <div class="topbar">
+    <div class="tb-logo">&#9917; FOOTBLEND</div>
+    <div class="tb-label">Choose League</div>
+  </div>
+  <div class="ls-body">
+    <div class="ls-left">
+      <div class="sec-label">Select your competition</div>
+      <div id="leagueList" style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:1;padding-bottom:10px;"></div>
+    </div>
+    <div class="ls-right">
+      <div class="lpr-flag" id="lpFlag">&#127942;</div>
+      <div class="lpr-title" id="lpName">Pick a league</div>
+      <div class="lpr-clubs" id="lpClubs"></div>
+      <div class="lpr-hint">Tap to select</div>
+    </div>
+  </div>
+  <button class="float-next" id="leagueNextBtn" onclick="confirmLeague()">Continue &#8594;</button>
+</div>
+
+<!-- ═══════════════════ CLUB SELECT ═══════════════════ -->
+<div id="clubScreen" class="screen">
+  <div class="topbar">
+    <div class="tb-logo" id="csLeagueName">&#9917; FOOTBLEND</div>
+    <div class="tb-label">Choose Club</div>
+  </div>
+  <div class="cs-body">
+    <div class="ci-panel">
+      <div class="ci-empty" id="ciEmpty"><div class="big">&#127967;</div><div class="hint">Select a club</div></div>
+      <div class="ci-card" id="ciCard">
+        <div class="ci-league" id="ciLeague"></div>
+        <div class="ci-name" id="ciName"></div>
+        <div class="ci-rating-row"><div class="rbadge" id="ciRating"></div><div class="rlabel">Overall</div></div>
+        <div class="divider"></div>
+        <div class="stat-item"><div class="stat-ico">&#127967;</div><div><div class="stat-lbl">Stadium</div><div class="stat-val" id="ciStadium"></div></div></div>
+        <div class="stat-item"><div class="stat-ico">&#128176;</div><div style="flex:1;min-width:0;"><div class="stat-lbl">Budget</div><div class="stat-val" id="ciBudget"></div><div class="bbar-track"><div class="bbar-fill" id="ciBudgetBar"></div></div></div></div>
+      </div>
+    </div>
+    <div class="cl-panel">
+      <div class="clp-hdr">Clubs</div>
+      <div class="clp-scroll" id="clubList"></div>
+      <button class="clp-confirm" id="clubConfirmBtn" onclick="confirmClub()">CONFIRM &#8594;</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ HOME ═══════════════════ -->
+<div id="homeScreen" class="screen">
+
+  <!-- Floating club name + budget, no header box -->
+  <div class="home-float-hdr">
+    <div class="hf-club" id="hClubName">Club Name</div>
+    <div class="hf-league" id="hLeagueName">League</div>
+    <div class="hf-stats-row">
+      <div class="hf-stat"><span class="hf-stat-lbl">OVR</span> <span class="hf-stat-val" id="hOvr">--</span></div>
+      <div class="hf-stat"><span class="hf-stat-lbl">Budget</span> <span class="hf-stat-val hf-budget" id="hBudget">--</span></div>
+      <div class="hf-stat"><span class="hf-stat-lbl">Trophies</span> <span class="hf-stat-val" id="hTrophies">0</span></div>
+    </div>
+  </div>
+
+  <div class="home-body">
+    <div class="home-left">
+      <div class="player-space">
+        <div class="ps-silhouette">&#129485;</div>
+        <div class="ps-glow"></div>
+        <div class="ps-label">Player model coming soon</div>
+      </div>
+      <div class="home-ovr">
+        <div class="ovr-num" id="hOvrBig">--</div>
+        <div class="ovr-lbl">OVR</div>
+      </div>
+    </div>
+    <div class="home-right">
+      <div class="htab-big panel" onclick="homeTap('nextmatch')">
+        <div>
+          <div class="htab-big-label">Next Fixture</div>
+          <div class="htab-big-title" id="hNextMatchTitle">Season Opener</div>
+          <div class="htab-big-sub" id="hNextMatchSub">Tap to simulate</div>
+        </div>
+        <div class="htab-big-bottom">
+          <div class="htab-play-btn">PLAY</div>
+        </div>
+      </div>
+      <div class="htab-row">
+        <div class="htab-small htab-squad panel" onclick="homeTap('squad')">
+          <div class="hts-name">SQUAD</div>
+          <div class="hts-sub">Manage players</div>
+        </div>
+        <div class="htab-small htab-training panel" onclick="homeTap('training')">
+          <div class="hts-name">TRAINING</div>
+          <div class="hts-sub">Boost attributes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating bottom nav — plain text, no box -->
+  <div class="home-float-nav">
+    <div class="hf-nav-item" onclick="homeTap('table')">League Table</div>
+    <div class="hf-nav-item" onclick="homeTap('finances')">Finances</div>
+    <div class="hf-nav-item" onclick="homeTap('calendar')">Calendar</div>
+    <div class="hf-nav-item hf-nav-market" onclick="homeTap('transfers')">Transfers</div>
+  </div>
+</div>
+
+<!-- ═══════════════════ SQUAD ═══════════════════ -->
+<div id="squadScreen" class="screen">
+  <!-- Floating text header — no box -->
+  <div class="ftext-row" style="justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="ftext-btn" onclick="showScreen('homeScreen')">&larr; Back</span>
+      <span class="ftext-title" style="font-size:12px;" id="sqClubName">SQUAD</span>
+    </div>
+    <span class="ftext-sub" style="font-size:9px;" id="sqLeagueName">SQUAD MANAGEMENT</span>
+    <span class="ftext-btn" onclick="openSquadSettings()">Settings</span>
+  </div>
+
+  <div class="sq-body">
+    <div class="sq-left">
+      <div class="sq-pitch" id="sqPitch"></div>
+      <div class="sq-subs">
+        <div class="subs-label">Substitutes &amp; Reserves</div>
+        <div class="subs-row" id="subsRow"></div>
+      </div>
+    </div>
+    <div class="sq-right">
+      <div class="sqr-empty" id="sqrEmpty">
+        
+        <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(130,150,185,0.3);">Select a player</div>
+      </div>
+      <div class="sqr-card" id="sqrCard">
+        <div class="sqr-top">
+          <div class="sqr-ovr" id="sqrOvr">--</div>
+          <div class="sqr-posname">
+            <div class="sqr-pos" id="sqrPos">POS</div>
+            <div class="sqr-pname" id="sqrName">Player</div>
+            <div class="sqr-nat" id="sqrNat">Nation</div>
+          </div>
+        </div>
+        <button onclick="openPlayerInfo(currentSqrPlayer)" style="width:100%;padding:6px;border-radius:8px;background:linear-gradient(135deg,rgba(59,130,246,0.18),rgba(96,165,250,0.12));border:1px solid rgba(59,130,246,0.35);color:#60a5fa;font-size:10px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;margin-bottom:4px;">View Full Profile</button>
+        <div class="sqr-divider"></div>
+        <div class="sqr-info-grid">
+          <div class="sqr-info-row"><span class="sqr-info-lbl">Age</span><span class="sqr-info-val" id="sqrAge">--</span></div>
+          <div class="sqr-info-row"><span class="sqr-info-lbl">Height</span><span class="sqr-info-val" id="sqrHt">--</span></div>
+          <div class="sqr-info-row"><span class="sqr-info-lbl">Weight</span><span class="sqr-info-val" id="sqrWt">--</span></div>
+          <div class="sqr-info-row"><span class="sqr-info-lbl">Foot</span><span class="sqr-info-val" id="sqrFt">--</span></div>
+        </div>
+        <div class="sqr-info-grid" style="margin-bottom:4px;">
+          <div class="sqr-info-row"><span class="sqr-info-lbl">Morale</span><span class="sqr-info-val" id="sqrMorale" style="font-size:10px;">--</span></div>
+          <div class="sqr-info-row"><span class="sqr-info-lbl">Fitness</span><span class="sqr-info-val" id="sqrFitness">--</span></div>
+        </div>
+        <div id="sqrInjury" style="display:none;font-size:10px;font-weight:700;padding:4px 7px;background:rgba(239,68,68,0.08);border-radius:6px;margin-bottom:4px;"></div>
+        <div style="margin-bottom:6px;">
+          <div class="sqr-info-lbl" style="margin-bottom:3px;">Form (last 5)</div>
+          <div class="sqr-form" id="sqrForm"></div>
+        </div>
+        <div class="sqr-divider"></div>
+        <div class="sqr-attrs">
+          <div class="sqr-attr-row"><span class="sqr-attr-lbl">Pace</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="bar-pac"></div></div><span class="sqr-attr-val" id="val-pac">--</span></div>
+          <div class="sqr-attr-row"><span class="sqr-attr-lbl">Shooting</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="bar-sho"></div></div><span class="sqr-attr-val" id="val-sho">--</span></div>
+          <div class="sqr-attr-row"><span class="sqr-attr-lbl">Passing</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="bar-pas"></div></div><span class="sqr-attr-val" id="val-pas">--</span></div>
+          <div class="sqr-attr-row"><span class="sqr-attr-lbl">Dribbling</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="bar-dri"></div></div><span class="sqr-attr-val" id="val-dri">--</span></div>
+          <div class="sqr-attr-row"><span class="sqr-attr-lbl">Defending</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="bar-def"></div></div><span class="sqr-attr-val" id="val-def">--</span></div>
+          <div class="sqr-attr-row"><span class="sqr-attr-lbl">Physical</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="bar-phy"></div></div><span class="sqr-attr-val" id="val-phy">--</span></div>
+        </div>
+        <!-- Transfer market actions -->
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:5px;">
+          <button id="sqrListBtn" onclick="toggleTransferList()" style="width:100%;padding:7px;border-radius:8px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);color:#10b981;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">List for Transfer</button>
+          <button onclick="addToShortlist()" style="width:100%;padding:7px;border-radius:8px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);color:#f59e0b;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">Add to Shortlist</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TRAINING ═══════════════════ -->
+<div id="trainingScreen" class="screen">
+  <!-- Floating header text — no box -->
+  <div class="ftext-row" style="justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="ftext-btn" onclick="showScreen('homeScreen')">&larr; Back</span>
+      <span class="ftext-title" style="font-size:12px;" id="trClubName">TRAINING</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="ftext-sub" style="font-size:9px;">Training Points</span>
+      <span class="ftext-title" style="font-size:12px;color:#e8a020;" id="trPoints">100 TP</span>
+    </div>
+  </div>
+  <div class="tr-body">
+    <div class="tr-left">
+      <div class="tr-panel-hdr">Squad</div>
+      <div class="tr-player-list" id="trPlayerList"></div>
+    </div>
+    <div class="tr-mid">
+      <div style="display:flex;justify-content:center;gap:18px;padding:6px 0 8px;flex-shrink:0;">
+        <span class="tr-tab active" onclick="switchTrTab('drills')" style="background:transparent;border:none;box-shadow:none;">Drills</span>
+        <span class="tr-tab" onclick="switchTrTab('rest')" style="background:transparent;border:none;box-shadow:none;">Recovery</span>
+        <span class="tr-tab" onclick="switchTrTab('focus')" style="background:transparent;border:none;box-shadow:none;">Focus</span>
+      </div>
+      <div class="tr-tab-content show" id="trTabDrills">
+        <div class="tr-selected-player" id="trSelectedPlayer">
+          <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(130,150,185,0.35);">No player selected</div>
+        </div>
+        <div class="tr-drills" id="trDrillsList">
+          <div class="tr-drill" onclick="runDrill('pac')"><div><div class="tr-drill-name">Sprint Training</div><div class="tr-drill-desc">Pace +1 to +3</div></div><div class="tr-drill-cost">10 TP</div></div>
+          <div class="tr-drill" onclick="runDrill('sho')"><div><div class="tr-drill-name">Shooting Drills</div><div class="tr-drill-desc">Shooting +1 to +3</div></div><div class="tr-drill-cost">10 TP</div></div>
+          <div class="tr-drill" onclick="runDrill('pas')"><div><div class="tr-drill-name">Passing Workshop</div><div class="tr-drill-desc">Passing +1 to +3</div></div><div class="tr-drill-cost">10 TP</div></div>
+          <div class="tr-drill" onclick="runDrill('dri')"><div><div class="tr-drill-name">Dribbling Course</div><div class="tr-drill-desc">Dribbling +1 to +3</div></div><div class="tr-drill-cost">10 TP</div></div>
+          <div class="tr-drill" onclick="runDrill('def')"><div><div class="tr-drill-name">Defensive Shape</div><div class="tr-drill-desc">Defending +1 to +3</div></div><div class="tr-drill-cost">10 TP</div></div>
+          <div class="tr-drill" onclick="runDrill('phy')"><div><div class="tr-drill-name">Gym Session</div><div class="tr-drill-desc">Physical +1 to +3</div></div><div class="tr-drill-cost">10 TP</div></div>
+          <div class="tr-drill tr-drill-special" onclick="runDrill('all')"><div><div class="tr-drill-name">Intensive Camp</div><div class="tr-drill-desc">ALL stats +1</div></div><div class="tr-drill-cost">40 TP</div></div>
+        </div>
+        <div class="tr-result" id="trResult"></div>
+      </div>
+      <div class="tr-tab-content" id="trTabRest">
+        <div class="tr-selected-player" id="trSelectedPlayer2">
+          <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(130,150,185,0.35);">No player selected</div>
+        </div>
+        <div class="tr-drills">
+          <div class="tr-drill" onclick="runRecovery('rest')"><div><div class="tr-drill-name">Full Rest Day</div><div class="tr-drill-desc">Fitness +20%, morale boost</div></div><div class="tr-drill-cost">5 TP</div></div>
+          <div class="tr-drill" onclick="runRecovery('physio')"><div><div class="tr-drill-name">Physio Session</div><div class="tr-drill-desc">Fitness +30%, injury risk down</div></div><div class="tr-drill-cost">15 TP</div></div>
+          <div class="tr-drill" onclick="runRecovery('mental')"><div><div class="tr-drill-name">Mental Coaching</div><div class="tr-drill-desc">Morale boost, focus up</div></div><div class="tr-drill-cost">10 TP</div></div>
+          <div class="tr-drill tr-drill-special" onclick="runRecovery('fullrecover')"><div><div class="tr-drill-name">Full Recovery Camp</div><div class="tr-drill-desc">Fitness 100%, morale max</div></div><div class="tr-drill-cost">50 TP</div></div>
+          <div class="tr-drill tr-drill-red" onclick="runRecovery('clearinjury')"><div><div class="tr-drill-name">Medical Clearance</div><div class="tr-drill-desc">Clear injury, player fit to play</div></div><div class="tr-drill-cost">30 TP</div></div>
+          <div style="padding:6px 8px;"><div id="trInjury" style="font-size:11px;font-weight:700;padding:6px 10px;background:rgba(239,68,68,0.06);border-radius:8px;color:#10b981;">Fit</div></div>
+        </div>
+        <div class="tr-result" id="trResult2"></div>
+      </div>
+      <div class="tr-tab-content" id="trTabFocus">
+        <div class="tr-selected-player" id="trSelectedPlayer3">
+          <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(130,150,185,0.35);">No player selected</div>
+        </div>
+        <div class="tr-drills">
+          <div class="tr-drill" onclick="runFocus('attack')"><div><div class="tr-drill-name">Attack Focus</div><div class="tr-drill-desc">Pac/Sho/Dri +1 each</div></div><div class="tr-drill-cost">25 TP</div></div>
+          <div class="tr-drill" onclick="runFocus('defense')"><div><div class="tr-drill-name">Defense Focus</div><div class="tr-drill-desc">Def/Phy/Pas +1 each</div></div><div class="tr-drill-cost">25 TP</div></div>
+          <div class="tr-drill tr-drill-special" onclick="runFocus('superstar')"><div><div class="tr-drill-name">Superstar Program</div><div class="tr-drill-desc">Best stat +3, OVR recalc</div></div><div class="tr-drill-cost">60 TP</div></div>
+          <div class="tr-drill tr-drill-red" onclick="runFocus('retire')"><div><div class="tr-drill-name">Loan Out Player</div><div class="tr-drill-desc">Send player on loan</div></div><div class="tr-drill-cost">0 TP</div></div>
+        </div>
+        <div class="tr-result" id="trResult3"></div>
+      </div>
+    </div>
+    <div class="tr-right">
+      <div class="tr-panel-hdr">Player Stats</div>
+      <div class="tr-stats-empty" id="trStatsEmpty">
+        <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(130,150,185,0.3);margin-top:4px;">Select player</div>
+      </div>
+      <div class="tr-stats-card" id="trStatsCard">
+        <div class="tr-player-header">
+          <div class="tr-player-ovr" id="trOvr">--</div>
+          <div><div class="tr-player-name" id="trName">--</div><div class="tr-player-pos" id="trPos">--</div></div>
+        </div>
+        <div class="sqr-divider"></div>
+        <div class="tr-condition-grid">
+          <div class="tr-cond-item"><div class="tr-cond-lbl">Fitness</div><div class="tr-cond-val" id="trFitness" style="color:#10b981;">100%</div></div>
+          <div class="tr-cond-item"><div class="tr-cond-lbl">Morale</div><div class="tr-cond-val" id="trMorale" style="font-size:10px;color:#60a5fa;">Happy</div></div>
+        </div>
+        <div class="tr-attr-list">
+          <div class="sqr-attr-row"><span class="sqr-attr-lbl">Pace</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="tr-bar-pac"></div></div><span class="sqr-attr-val" id="tr-val-pac">--</span></div>
+          <div class="sqr-attr-row"><span class="sqr-attr-lbl">Shooting</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="tr-bar-sho"></div></div><span class="sqr-attr-val" id="tr-val-sho">--</span></div>
+          <div class="sqr-attr-row"><span class="sqr-attr-lbl">Passing</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="tr-bar-pas"></div></div><span class="sqr-attr-val" id="tr-val-pas">--</span></div>
+          <div class="sqr-attr-row"><span class="sqr-attr-lbl">Dribbling</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="tr-bar-dri"></div></div><span class="sqr-attr-val" id="tr-val-dri">--</span></div>
+          <div class="sqr-attr-row"><span class="sqr-attr-lbl">Defending</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="tr-bar-def"></div></div><span class="sqr-attr-val" id="tr-val-def">--</span></div>
+          <div class="sqr-attr-row"><span class="sqr-attr-lbl">Physical</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="tr-bar-phy"></div></div><span class="sqr-attr-val" id="tr-val-phy">--</span></div>
+        </div>
+        <div class="sqr-divider"></div>
+        <div style="font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(130,150,185,0.4);margin-bottom:4px;">Season XP</div>
+        <div class="tr-xp-bar-track"><div class="tr-xp-bar-fill" id="trXpFill"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:2px;">
+          <div style="font-size:9px;color:rgba(130,150,185,0.4);">XP</div>
+          <div style="font-size:9px;color:#f59e0b;font-weight:700;" id="trXpVal">0 / 100</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PRE MATCH ═══════════════════ -->
+<div id="preMatchScreen" class="screen">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button onclick="showScreen('homeScreen')" style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);color:#60a5fa;border-radius:8px;padding:5px 12px;font-size:11px;font-weight:900;cursor:pointer;">Back</button>
+      <div class="tb-logo" id="pmDayLabel">MATCHDAY 1</div>
+    </div>
+    <div class="tb-label" id="pmCompLabel">LEAGUE</div>
+  </div>
+  <div class="pm-outer">
+    <div class="pm-card">
+      <div class="pm-matchday-badge" id="pmMatchdayBadge">Matchday 1</div>
+      <div class="pm-comp" id="pmComp">Premier League</div>
+      <div class="pm-comp-sub" id="pmStadium">Stadium</div>
+      <div class="pm-divider"></div>
+      <div class="pm-teams">
+        <div class="pm-team left">
+          <div class="pm-logo" id="pmHomeLogo"></div>
+          <div class="pm-team-name" id="pmHomeName">Home</div>
+          <div class="pm-team-ovr" id="pmHomeOvr">OVR --</div>
+        </div>
+        <div class="pm-vs">VS</div>
+        <div class="pm-team right">
+          <div class="pm-logo" id="pmAwayLogo"></div>
+          <div class="pm-team-name" id="pmAwayName">Away</div>
+          <div class="pm-team-ovr" id="pmAwayOvr">OVR --</div>
+        </div>
+      </div>
+      <div class="pm-divider"></div>
+      <button class="pm-next-btn" id="pmNextBtn">LINEUP</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ LINEUP ═══════════════════ -->
+<div id="lineupScreen" class="screen">
+  <!-- Floating header text — no box -->
+  <div class="ftext-row" style="justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="ftext-btn" onclick="showScreen('preMatchScreen')">&larr; Back</span>
+      <span class="ftext-title" style="font-size:12px;">LINEUP</span>
+    </div>
+    <span class="ftext-sub" style="font-size:9px;" id="luMatchLabel">Matchday 1</span>
+  </div>
+  <div class="lu-body">
+    <div class="lu-pitch-area">
+      <!-- Pitch is its own separate solid panel -->
+      <div class="lu-pitch panel" id="luPitch"></div>
+      <!-- Substitutes is its own separate solid panel -->
+      <div class="lu-subs panel">
+        <div class="lu-subs-label">Substitutes</div>
+        <div class="lu-subs-row" id="luSubsRow"></div>
+      </div>
+      <div class="lu-start-wrap">
+        <button class="lu-start-btn" id="luStartBtn">START MATCH</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ HALFTIME ═══════════════════ -->
+<div id="halftimeScreen" class="screen">
+  <div class="topbar">
+    <div class="tb-logo">HALF TIME</div>
+    <div class="tb-label" id="htMatchLabel">Matchday 1</div>
+  </div>
+  <div class="ht-body">
+    <div class="ht-score-card">
+      <div class="ht-badge">HALF TIME</div>
+      <div class="ht-score" id="htScore">0 - 0</div>
+      <div class="ht-teams">
+        <span id="htHomeName">Home</span>
+        <span id="htAwayName">Away</span>
+      </div>
+    </div>
+    <div class="ht-actions">
+      <button class="ht-btn ht-btn-lineup" id="htLineupBtn">&#128101; CHANGE LINEUP</button>
+      <button class="ht-btn ht-btn-proceed" id="htProceedBtn">2ND HALF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ FULLTIME ═══════════════════ -->
+<div id="fulltimeScreen" class="screen" style="align-items:center;justify-content:center;">
+
+  <!-- Everything fits in ONE compact solid panel, not full screen -->
+  <div class="panel ft-compact-panel">
+
+    <!-- Score header inside the panel -->
+    <div class="ft-scorebar">
+      <div class="ft-team-block">
+        <div class="ft-team-name" id="ftHomeName">Home</div>
+        <div class="ft-team-score" id="ftHomeScore">0</div>
+        <div class="ft-status" id="ftResult">--</div>
+      </div>
+      <div class="ft-score-sep"></div>
+      <div class="ft-team-block">
+        <div class="ft-team-name" id="ftAwayName">Away</div>
+        <div class="ft-team-score" id="ftAwayScore">0</div>
+        <div class="ft-status">FULL TIME</div>
+      </div>
+    </div>
+
+    <!-- Man of the Match -->
+    <div id="ftMOTM" style="display:none;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,0.05);flex-shrink:0;"></div>
+
+    <!-- Floating sub-tabs: Timeline / Ratings -->
+    <div style="display:flex;justify-content:center;gap:20px;padding:6px 0;flex-shrink:0;">
+      <span id="ftTabTimelineBtn" onclick="switchFtTab('timeline')" style="font-family:'Arial Black',Arial,sans-serif;font-size:9px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:#60a5fa;cursor:pointer;">Timeline</span>
+      <span id="ftTabRatingsBtn" onclick="switchFtTab('ratings')" style="font-family:'Arial Black',Arial,sans-serif;font-size:9px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:rgba(130,150,185,0.5);cursor:pointer;">Ratings</span>
+    </div>
+
+    <!-- Timeline pane -->
+    <div class="ft-timeline" id="ftTabTimeline" style="display:flex;"><div id="ftTimeline"></div></div>
+
+    <!-- Ratings pane -->
+    <div id="ftTabRatings" style="display:none;flex:1;overflow-y:auto;padding:6px 12px;">
+      <div id="ftRatingsList"></div>
+    </div>
+
+    <div class="ft-bottom">
+      <button class="ft-btn ft-btn-home" onclick="showScreen('homeScreen')">Back</button>
+      <button class="ft-btn ft-btn-next" id="ftNextBtn">NEXT MATCH</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ LEAGUE TABLE ═══════════════════ -->
+<div id="leagueTableScreen" class="screen">
+  <div class="ftext-row" style="justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="ftext-btn" onclick="showScreen('homeScreen')">&larr; Back</span>
+      <span class="ftext-title" style="font-size:12px;" id="ltLeagueName">League Table</span>
+    </div>
+    <span class="ftext-sub" style="font-size:9px;" id="ltSeason">Season 2026</span>
+  </div>
+  <div class="lt-body panel" style="margin:0 7px 7px;flex:1;">
+    <div class="lt-table-hdr">
+      <div class="lt-col-pos">#</div>
+      <div class="lt-col-name">Club</div>
+      <div class="lt-col-stat">P</div>
+      <div class="lt-col-stat">W</div>
+      <div class="lt-col-stat">D</div>
+      <div class="lt-col-stat">L</div>
+      <div class="lt-col-stat">GD</div>
+      <div class="lt-pts">Pts</div>
+      <div style="width:52px;flex-shrink:0;font-size:9px;">Form</div>
+    </div>
+    <div class="lt-rows" id="ltRows"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TRANSFER MARKET ═══════════════════ -->
+<div id="transferScreen" class="screen">
+
+  <!-- Floating header text — no box -->
+  <div class="ftext-row" style="justify-content:space-between;">
+    <span class="ftext-btn" onclick="showScreen('homeScreen')">&larr; Back</span>
+    <span class="ftext-title" style="font-size:9px;color:#0ea872;" id="trBudgetDisplay">Budget: --</span>
+  </div>
+
+  <!-- Floating sub-tab labels — no box -->
+  <div style="display:flex;justify-content:center;gap:18px;padding:2px 8px 8px;flex-wrap:wrap;">
+    <span class="tm-tab active" id="tmTab-hub"        onclick="switchTmTab('hub')">Transfer Hub</span>
+    <span class="tm-tab"        id="tmTab-shortlist"  onclick="switchTmTab('shortlist')">Shortlist</span>
+    <span class="tm-tab"        id="tmTab-sent"       onclick="switchTmTab('sent')">Sent Offers</span>
+    <span class="tm-tab"        id="tmTab-received"   onclick="switchTmTab('received')">Received Offers</span>
+    <span class="tm-tab"        id="tmTab-listed"     onclick="switchTmTab('listed')">Transfer Listed</span>
+  </div>
+
+  <!-- Tab content area -->
+  <div class="tm-body">
+
+    <!-- ── TRANSFER HUB ── -->
+    <div class="tm-pane" id="tmPane-hub">
+      <div class="tm-split">
+        <div class="tm-list-col">
+          <div class="tm-list-label">Players Available</div>
+          <div class="tm-player-list" id="tmHubList"></div>
+        </div>
+        <div class="tm-info-col" id="tmHubInfo">
+          <div class="tm-info-empty">
+            <div class="tm-info-empty-lbl">Select a player</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SHORTLIST ── -->
+    <div class="tm-pane" id="tmPane-shortlist" style="display:none;">
+      <div class="tm-search-wrap">
+        <input class="tm-search" id="tmSearchInput" type="text" placeholder="Search player..." oninput="tmSearchPlayers(this.value)">
+      </div>
+      <div class="tm-split">
+        <div class="tm-list-col">
+          <div class="tm-list-label">Shortlisted Players</div>
+          <div class="tm-player-list" id="tmShortlistList"></div>
+        </div>
+        <div class="tm-info-col" id="tmShortlistInfo">
+          <div class="tm-info-empty">
+            <div class="tm-info-empty-lbl">Select a player</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SENT OFFERS ── -->
+    <div class="tm-pane" id="tmPane-sent" style="display:none;">
+      <div class="tm-split">
+        <div class="tm-list-col">
+          <div class="tm-list-label">Sent Bids</div>
+          <div class="tm-player-list" id="tmSentList">
+            <div class="tm-empty-state">No bids sent yet</div>
+          </div>
+        </div>
+        <div class="tm-info-col" id="tmSentInfo">
+          <div class="tm-info-empty">
+            <div class="tm-info-empty-lbl">Select a bid</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RECEIVED OFFERS ── -->
+    <div class="tm-pane" id="tmPane-received" style="display:none;">
+      <div class="tm-split">
+        <div class="tm-list-col">
+          <div class="tm-list-label">Incoming Bids</div>
+          <div class="tm-player-list" id="tmReceivedList">
+            <div class="tm-empty-state">No offers received yet</div>
+          </div>
+        </div>
+        <div class="tm-info-col" id="tmReceivedInfo">
+          <div class="tm-info-empty">
+            <div class="tm-info-empty-lbl">Select an offer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TRANSFER LISTED ── -->
+    <div class="tm-pane" id="tmPane-listed" style="display:none;">
+      <div class="tm-split">
+        <div class="tm-list-col">
+          <div class="tm-list-label">Your Listed Players</div>
+          <div class="tm-player-list" id="tmListedList">
+            <div class="tm-empty-state">No players listed yet</div>
+          </div>
+        </div>
+        <div class="tm-info-col" id="tmListedInfo">
+          <div class="tm-info-empty">
+            <div class="tm-info-empty-lbl">Select a player</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════ SCRIPTS (load order matters) ═══════════════════ -->
+
+<!-- BID POPUP OVERLAY -->
+<div id="bidPopup" style="display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);justify-content:center;align-items:center;">
+  <div style="background:#141820;border:1px solid rgba(59,130,246,0.25);border-radius:18px;padding:20px;width:75vw;max-width:340px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,0.8);">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:13px;font-weight:900;font-family:Arial Black,Arial,sans-serif;color:#eef2ff;" id="bidPopupTitle">Send Bid</div>
+      <div onclick="closeBidPopup()" style="font-size:18px;color:rgba(130,150,185,0.4);cursor:pointer;padding:2px 6px;">✕</div>
+    </div>
+    <div style="font-size:10px;color:rgba(130,150,185,0.5);" id="bidPopupSub">Player · Club</div>
+    <div style="display:flex;justify-content:space-between;padding:8px 10px;background:rgba(255,255,255,0.03);border-radius:9px;">
+      <div style="font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(130,150,185,0.4);">Market Value</div>
+      <div style="font-size:12px;font-weight:900;font-family:Arial Black,Arial,sans-serif;color:#10b981;" id="bidPopupMV">--</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding:8px 10px;background:rgba(255,255,255,0.03);border-radius:9px;">
+      <div style="font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(130,150,185,0.4);">Release Clause</div>
+      <div style="font-size:12px;font-weight:900;font-family:Arial Black,Arial,sans-serif;color:#f59e0b;" id="bidPopupRC">--</div>
+    </div>
+    <!-- Bid amount input -->
+    <div>
+      <div style="font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(130,150,185,0.4);margin-bottom:5px;">Your Bid (EUR)</div>
+      <input id="bidAmountInput" type="number" placeholder="e.g. 50000000" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(59,130,246,0.25);border-radius:10px;padding:8px 12px;font-size:12px;color:#eef2ff;outline:none;font-family:Arial,sans-serif;">
+    </div>
+    <!-- Player swap toggle -->
+    <div>
+      <div style="font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(130,150,185,0.4);margin-bottom:5px;">Include Player Swap?</div>
+      <div id="bidSwapList" style="display:flex;flex-direction:column;gap:3px;max-height:80px;overflow-y:auto;"></div>
+    </div>
+    <!-- Buttons -->
+    <div style="display:flex;gap:8px;">
+      <button onclick="closeBidPopup()" style="flex:1;padding:9px;border-radius:9px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:rgba(130,150,185,0.6);font-size:11px;font-weight:700;cursor:pointer;">Cancel</button>
+      <button onclick="confirmBid()" style="flex:2;padding:9px;border-radius:9px;background:linear-gradient(135deg,#10b981,#34d399);border:none;color:#fff;font-size:11px;font-weight:900;cursor:pointer;font-family:Arial Black,Arial,sans-serif;">Send Bid</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEGOTIATION SCREEN OVERLAY -->
+<div id="negotiationScreen" style="display:none;position:fixed;inset:0;z-index:500;flex-direction:column;">
+  <!-- Floating header text — no box -->
+  <div class="ftext-row" style="justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="ftext-btn" onclick="closeNegotiation()">&times; Close</span>
+      <span class="ftext-title" style="font-size:12px;" id="negTitle">Negotiation</span>
+    </div>
+    <span class="ftext-sub" style="font-size:9px;color:#e8a020;" id="negStatus">In Progress</span>
+  </div>
+  <!-- Body: left = chat bubbles floating on background, right = solid action panel -->
+  <div style="flex:1;display:flex;overflow:hidden;gap:7px;padding:0 7px 7px;">
+    <!-- Left — negotiation chat history, stays floating (no box) -->
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+      <div style="font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(210,220,240,0.4);padding:2px 5px 5px;text-shadow:0 1px 6px rgba(0,0,0,0.85);flex-shrink:0;">Negotiation History</div>
+      <div id="negHistory" style="flex:1;overflow-y:auto;padding:4px 5px;display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+    <!-- Right — action box, separate solid panel -->
+    <div class="panel" style="width:38%;min-width:140px;max-width:200px;padding:9px;gap:7px;overflow-y:auto;">
+      <div style="font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(160,175,205,0.4);">Player</div>
+      <div id="negPlayerCard" style="background:rgba(255,255,255,0.03);border-radius:8px;padding:7px;">--</div>
+      <div style="font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(160,175,205,0.4);">Your Counter Offer (EUR)</div>
+      <input id="negOfferInput" type="number" placeholder="Amount..." style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:6px 9px;font-size:11px;color:#eef2ff;outline:none;font-family:Arial,sans-serif;">
+      <div style="font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(160,175,205,0.4);">Include Swap?</div>
+      <div id="negSwapList" style="display:flex;flex-direction:column;gap:3px;max-height:70px;overflow-y:auto;"></div>
+      <button id="negCounterBtn" onclick="sendCounterOffer()" style="width:100%;padding:7px;border-radius:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#eef2ff;font-size:10px;font-weight:900;cursor:pointer;font-family:Arial Black,Arial,sans-serif;">Send Counter</button>
+      <button id="negAcceptBtn" onclick="acceptNegotiation()" style="width:100%;padding:7px;border-radius:8px;background:rgba(14,168,114,0.15);border:1px solid rgba(14,168,114,0.3);color:#0ea872;font-size:10px;font-weight:900;cursor:pointer;font-family:Arial Black,Arial,sans-serif;">Accept Deal</button>
+      <button id="negWalkBtn" onclick="walkAwayNegotiation()" style="width:100%;padding:7px;border-radius:8px;background:rgba(232,64,64,0.1);border:1px solid rgba(232,64,64,0.25);color:#e84040;font-size:10px;font-weight:700;cursor:pointer;">Walk Away</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PLAYER INFO SCREEN ═══════════════════ -->
+<div id="playerInfoScreen">
+  <button class="pi-close-btn" onclick="closePlayerInfo()">&#10005; Close</button>
+
+  <div class="pi-cards-container">
+
+    <!-- ── Card 1: Player Info ── -->
+    <div class="pi-card pi-card-info">
+      <div class="pi-hero">
+        <div class="pi-ovr-badge" id="piOvr">--</div>
+        <div class="pi-hero-info">
+          <div class="pi-name" id="piName">--</div>
+          <div class="pi-pos-badge" id="piPos">--</div>
+          <div class="pi-club-line" id="piClub">--</div>
+        </div>
+      </div>
+      <div id="piInjuryBanner" class="pi-injury-banner" style="display:none;"></div>
+      <div class="pi-info-body" id="piInfoBody"></div>
+      <div class="pi-tab-btn-row">
+        <button class="pi-stats-btn" onclick="piShowStats()">Statistics</button>
+      </div>
+    </div>
+
+    <!-- ── Card 2: Statistics (hidden until tapped) ── -->
+    <div class="pi-card pi-card-stats">
+      <div class="pi-stats-header">
+        <button class="pi-back-btn" onclick="piHideStats()">&lsaquo; Info</button>
+        <div class="pi-stats-title" id="piStatsTitle">Attributes</div>
+      </div>
+      <div class="pi-stats-body" id="piStatsBody"></div>
+      <div class="pi-val-section" id="piValSection"></div>
+    </div>
+
+  </div><!-- /pi-cards-container -->
+</div>
+
+<!-- ═══════════════════ SQUAD SETTINGS SCREEN ═══════════════════ -->
+<div id="squadSettingsScreen" style="position:fixed;inset:0;z-index:850;display:none;flex-direction:column;overflow:hidden;">
+
+  <!-- Floating header text — no box -->
+  <div class="ftext-row" style="justify-content:space-between;">
+    <span class="ftext-btn" onclick="closeSquadSettings()">&larr; Back</span>
+    <span class="ftext-title" style="font-size:12px;">SQUAD SETTINGS</span>
+    <span style="width:40px;"></span>
+  </div>
+
+  <!-- Main content area — two SEPARATE solid panels, not joined -->
+  <div id="ssContent" style="flex:1;display:flex;overflow:hidden;padding:0 8px;gap:8px;">
+
+    <!-- ── Left panel: Formation Preview ── -->
+    <div class="panel" style="flex:1;overflow:hidden;">
+      <div style="font-size:7px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:rgba(160,175,205,0.35);padding:8px 11px 5px;flex-shrink:0;">PREVIEW</div>
+      <div id="ssPreviewLabel" style="font-family:'Arial Black',Arial,sans-serif;font-size:14px;font-weight:900;color:#f0f4ff;text-align:center;padding:3px 0 6px;flex-shrink:0;">4-3-3</div>
+      <div id="ssPreviewPitch" style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding:6px 5px;gap:3px;overflow:hidden;"></div>
+    </div>
+
+    <!-- ── Right panel: Formation List ── -->
+    <div class="panel" style="flex:1;overflow:hidden;">
+      <div style="font-size:7px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:rgba(160,175,205,0.35);padding:8px 11px 5px;flex-shrink:0;">FORMATIONS</div>
+      <div id="ssFormationList" style="flex:1;overflow-y:auto;padding:4px 8px;display:flex;flex-direction:column;gap:4px;"></div>
+      <div style="padding:7px 8px;border-top:1px solid rgba(255,255,255,0.05);flex-shrink:0;">
+        <button id="ssSelectBtn" onclick="applySelectedFormation()" style="width:100%;padding:8px;border-radius:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#c8d6f0;font-size:10px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;">Select Formation</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Floating bottom tabs — plain text, no box -->
+  <div style="display:flex;justify-content:center;gap:26px;padding:9px 0 11px;flex-shrink:0;">
+    <span id="ssTab-lineups" onclick="switchSsTab('lineups')" style="font-family:'Arial Black',Arial,sans-serif;font-size:9px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:#c8d6f0;text-shadow:0 1px 6px rgba(0,0,0,0.85);cursor:pointer;">Lineups</span>
+    <span id="ssTab-roles" onclick="switchSsTab('roles')" style="font-family:'Arial Black',Arial,sans-serif;font-size:9px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:rgba(160,175,205,0.4);text-shadow:0 1px 6px rgba(0,0,0,0.85);cursor:pointer;">Roles</span>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ FINANCES SCREEN ═══════════════════ -->
+<div id="financesScreen" class="screen">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button onclick="showScreen('homeScreen')" style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);color:#60a5fa;border-radius:8px;padding:5px 12px;font-size:11px;font-weight:900;cursor:pointer;">Back</button>
+      <div class="tb-logo">Finances</div>
+    </div>
+    <div class="tb-label" id="finClubName">Club</div>
+  </div>
+
+  <!-- Sub-tab switcher: Overview / Budget / Transactions -->
+  <div class="fin-tabbar">
+    <div class="fin-tab active" id="finTab-overview"     onclick="switchFinTab('overview')">Overview</div>
+    <div class="fin-tab"        id="finTab-budget"        onclick="switchFinTab('budget')">Budget</div>
+    <div class="fin-tab"        id="finTab-transactions"  onclick="switchFinTab('transactions')">Transactions</div>
+  </div>
+
+  <!-- ── OVERVIEW PANE ── -->
+  <div class="fin-pane" id="finPane-overview" style="display:flex;">
+    <div class="fin-overview-grid">
+      <div class="fin-sq-box">
+        <div class="fin-sq-ico">&#128176;</div>
+        <div class="fin-sq-lbl">Current Budget</div>
+        <div class="fin-sq-val" id="finOvBudget">--</div>
+      </div>
+      <div class="fin-sq-box">
+        <div class="fin-sq-ico">&#129309;</div>
+        <div class="fin-sq-lbl">Sponsorships</div>
+        <div class="fin-sq-val" id="finOvSponsor">--</div>
+        <div class="fin-sq-sub">per season</div>
+      </div>
+      <div class="fin-sq-box">
+        <div class="fin-sq-ico">&#128085;</div>
+        <div class="fin-sq-lbl">Shirt Sales</div>
+        <div class="fin-sq-val" id="finOvShirts">--</div>
+        <div class="fin-sq-sub">per season</div>
+      </div>
+      <div class="fin-sq-box">
+        <div class="fin-sq-ico">&#127915;</div>
+        <div class="fin-sq-lbl">Ticket Sales</div>
+        <div class="fin-sq-val" id="finOvTickets">--</div>
+        <div class="fin-sq-sub">per season</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BUDGET PANE ── -->
+  <div class="fin-pane" id="finPane-budget" style="display:none;">
+    <div class="fin-budget-row">
+      <!-- Left box: 1/3 width, empty for now -->
+      <div class="fin-float-box fin-budget-left" id="finBudgetLeftBox"></div>
+      <!-- Right box: 2/3 width, bar graph -->
+      <div class="fin-float-box fin-budget-right">
+        <div class="fin-box-title">MONTHLY SPENDING</div>
+        <div class="fin-chart-area" id="finChartArea"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TRANSACTIONS PANE ── -->
+  <div class="fin-pane" id="finPane-transactions" style="display:none;">
+    <div class="fin-float-box fin-transactions-box">
+      <div class="fin-box-title">TRANSACTION HISTORY</div>
+      <div class="fin-tx-list" id="finTxList"></div>
+    </div>
+  </div>
+
+</div>
+<script src="squad.js"></script>
+<script src="training.js"></script>
+<script src="table.js"></script>
+<script src="engine.js"></script>
+<script src="main.js"></script>
+<script src="transfers.js"></script>
+
+</body>
+</html>
